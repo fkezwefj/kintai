@@ -85,8 +85,10 @@ async function saveEmp(id){const e={id:id||uid(),name:val('#name').trim(),pin:va
  for(const k of['st','en','bs','ns','ne','os','oe'])e[k]=val('#'+k);
  for(const k of['brk','wage','night','ow'])e[k]=+val('#'+k);
  e.days=[0,1,2,3,4,5,6].map(d=>({on:$('#on'+d).checked,st:val('#s'+d),en:val('#e'+d)}));
- if(!e.name||!/^\d{4}$/.test(e.pin)||!e.st||!e.en||!e.ns||!e.ne||e.wage<=0||e.brk<0||e.night<0)return alert('名前、4桁の暗証番号、時間、金額を確認してください');
- if((e.os||e.oe||e.ow)&&!(e.os&&e.oe&&e.os!=e.oe&&e.ow>0))return alert('深夜残業は開始・終了・時給をすべて入力するか、すべて空欄にしてください');
+ if(!e.name||!/^\d{4}$/.test(e.pin)||!e.st||!e.en||e.wage<=0||e.brk<0||e.night<0)return alert('名前、4桁の暗証番号、時間、金額を確認してください');
+ if(e.night&&(!e.ns||!e.ne)){e.ns='22:00';e.ne='05:00'}
+ if(!e.ow)e.os=e.oe='';
+ else if(!(e.os&&e.oe&&e.os!=e.oe&&e.ow>0))return alert('深夜残業の時給を入れる場合は、開始と終了の時間も入力してください');
  const n=D.emps.findIndex(x=>x.id==id);n<0?D.emps.push(e):D.emps[n]=e;await save();staff()}
 async function delEmp(id){if(!confirm('削除しますか？過去の勤怠は残ります'))return;emp(id).del=true;await save();staff()}
 
